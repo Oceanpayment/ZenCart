@@ -1,5 +1,4 @@
 <?php    
-
 	//输入流
 	$xml_str = file_get_contents("php://input");
 
@@ -34,8 +33,11 @@
 		$_SESSION['payment'] = 'oceanpayment_creditcard';     //支付方式
 	
 	}else{
-		if (!$_SESSION['customer_id']) {
+	    if (!$_REQUEST['order_notes']) {
+// 		if (!$_SESSION['customer_id']) {
 			zen_redirect(zen_href_link(FILENAME_TIME_OUT));
+		}else{
+		    $_SESSION['customer_id'] = $_REQUEST['order_notes'];
 		}
 	}
 	
