@@ -31,7 +31,7 @@
 
 	if($_REQUEST['response_type'] == 1){             //检测是否推送 1为推送 0为正常浏览器跳转
 		$_SESSION['order_number_created'] = $_REQUEST['order_number'];   //订单号
-		$_SESSION['payment'] = 'oceanpayment_applepay';     //支付方式
+		$_SESSION['payment'] = 'oceanpayment_googlepay';     //支付方式
 	
 	}else{
 		if (!$_SESSION['customer_id']) {
@@ -72,12 +72,12 @@
 			if($_REQUEST['payment_authType'] == 1){
 				echo '<script type="text/javascript">parent.location.replace("' . zen_href_link(FILENAME_CHECKOUT_SUCCESS, '', 'SSL') . '");</script>';
 			}else{
-				echo '<script type="text/javascript">parent.location.replace("' . zen_href_link('checkout_oceanpayment_applepay_pending', '', 'SSL') . '");</script>';
+				echo '<script type="text/javascript">parent.location.replace("' . zen_href_link('checkout_oceanpayment_googlepay_pending', '', 'SSL') . '");</script>';
 			}
 			
 		} else {
 			//支付失败
-			echo '<script type="text/javascript">parent.location.replace("' . zen_href_link('checkout_oceanpayment_applepay_failure', '', 'SSL') . '");</script>';
+			echo '<script type="text/javascript">parent.location.replace("' . zen_href_link('checkout_oceanpayment_googlepay_failure', '', 'SSL') . '");</script>';
 		}
 
 		exit();

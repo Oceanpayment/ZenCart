@@ -41,14 +41,14 @@ $iframe_height = $_POST['height'];
 <div class="centerColumn" id="checkoutCtopayDefault" >
     <div id="loading" style="position: relative;">
        <div style="position:absolute; top:100px; left:45%; z-index:3;" >
-           <img src="<?php echo DIR_WS_MODULES . 'payment/oceanpayment_applepay/loading.gif';?>"  />
+           <img src="<?php echo DIR_WS_MODULES . 'payment/oceanpayment_googlepay/loading.gif';?>"  />
        </div>
     </div>   
     <div>
-         <iframe width="100%" height="<?php echo $iframe_height.'px';?>" scrolling="auto" style="border:none; margin: 0 auto; overflow:auto;" id="ifrm_applepay_checkout" name ="ifrm_applepay_checkout" ></iframe>
+         <iframe width="100%" height="<?php echo $iframe_height.'px';?>" scrolling="auto" style="border:none; margin: 0 auto; overflow:auto;" id="ifrm_googlepay_checkout" name ="ifrm_googlepay_checkout" ></iframe>
     </div>
     <div>
-          <form action="<?php echo $action_url;?>" name="applepay_checkout" target="ifrm_applepay_checkout" >
+          <form action="<?php echo $action_url;?>" name="googlepay_checkout" target="ifrm_googlepay_checkout" >
                <input type="hidden" name="account" value="<?php echo $account;?>">
                <input type="hidden" name="terminal" value="<?php echo $terminal;?>">
                <input type="hidden" name="order_number" value="<?php echo $order_number;?>">
@@ -85,9 +85,9 @@ $iframe_height = $_POST['height'];
           </form>
     </div>
     <script type="text/javascript">
-        var ifrm_cc  = document.getElementById("ifrm_applepay_checkout");
+        var ifrm_cc  = document.getElementById("ifrm_googlepay_checkout");
         var loading  = document.getElementById("loading");
-        document.applepay_checkout.submit();
+        document.googlepay_checkout.submit();
         if (ifrm_cc.attachEvent){
         	ifrm_cc.attachEvent("onload", function(){
                 loading.style.display = 'none';

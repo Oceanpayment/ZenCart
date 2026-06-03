@@ -1,5 +1,5 @@
 <?php
-class oceanpayment_applepay extends base {
+class oceanpayment_googlepay extends base {
 	
 	const PUSH 			= "[PUSH]";
 	const BrowserReturn = "[Browser Return]";
@@ -22,29 +22,29 @@ class oceanpayment_applepay extends base {
 	var $order_status = DEFAULT_ORDERS_STATUS_ID;
 	
 	
-	function oceanpayment_applepay() {	
+	function oceanpayment_googlepay() {	
 		global $order;
 		
-		$this->code = 'oceanpayment_applepay';
+		$this->code = 'oceanpayment_googlepay';
 		
 		if ($_GET['main_page'] != '') {		
-			$this->title = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CATALOG_TITLE; // Payment Module title in Catalog		
+			$this->title = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CATALOG_TITLE; // Payment Module title in Catalog		
 		} else {		
-			$this->title = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_ADMIN_TITLE; // Payment Module title in Admin		
+			$this->title = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_ADMIN_TITLE; // Payment Module title in Admin		
 		}
 		
-		$this->description = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_DESCRIPTION;		
-		$this->sort_order = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SORT_ORDER;		
-		$this->enabled = ((MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_STATUS == 'True') ? true : false);
+		$this->description = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_DESCRIPTION;		
+		$this->sort_order = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_SORT_ORDER;		
+		$this->enabled = ((MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_STATUS == 'True') ? true : false);
 		
-		if ((int)MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_PENDING_STATUS_ID > 0) {		
-			$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_PENDING_STATUS_ID;		
+		if ((int)MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_PENDING_STATUS_ID > 0) {		
+			$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_PENDING_STATUS_ID;		
 		}		
 		
 		if (is_object($order)) $this->update_status();
 		
 	
-		$this->form_action_url = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_HANDLER;		
+		$this->form_action_url = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_HANDLER;		
 		
 	}
 	
@@ -53,9 +53,9 @@ class oceanpayment_applepay extends base {
 	function update_status() {	
 		global $order, $db;
 	
-		if ( ($this->enabled == true) && ((int)MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_ZONE > 0) ) {
+		if ( ($this->enabled == true) && ((int)MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_ZONE > 0) ) {
 			$check_flag = false;	
-			$check_query = $db->Execute("select zone_id from " . TABLE_ZONES_TO_GEO_ZONES . " where geo_zone_id = '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_ZONE . "' and zone_country_id = '" . $order->billing['country']['id'] . "' order by zone_id");
+			$check_query = $db->Execute("select zone_id from " . TABLE_ZONES_TO_GEO_ZONES . " where geo_zone_id = '" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_ZONE . "' and zone_country_id = '" . $order->billing['country']['id'] . "' order by zone_id");
 	
 			while (!$check_query->EOF) {	
 				if ($check_query->fields['zone_id'] < 1) {	
@@ -84,8 +84,8 @@ class oceanpayment_applepay extends base {
 	
 	function selection() {	
 		return array('id' => $this->code,
-				'module' => MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CATALOG_LOGO,
-				'icon' => MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CATALOG_LOGO
+				'module' => MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CATALOG_LOGO,
+				'icon' => MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CATALOG_LOGO
 		);	
 	}	
 
@@ -94,7 +94,7 @@ class oceanpayment_applepay extends base {
 	}	
 	
 	function confirmation() {	
-		return array('title' => MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_DESCRIPTION);	
+		return array('title' => MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_DESCRIPTION);	
 	}
 	
 	function process_button() {	
@@ -131,23 +131,23 @@ class oceanpayment_applepay extends base {
 		$order_amount      = number_format(($order->info['total']) * $currencies->get_value($order_currency), 2, '.', '');
 		
 
-		$validate_arr['terminal'] = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TERMINAL;
-		$validate_arr['securecode'] = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SCODE;
+		$validate_arr['terminal'] = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TERMINAL;
+		$validate_arr['securecode'] = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_SCODE;
 
 
 		
 		//账户
-		$account           = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_ACCOUNT;				
+		$account           = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_ACCOUNT;				
 		//终端号
 		$terminal          = $validate_arr['terminal'];		
 		//securecode
 		$secureCode        = $validate_arr['securecode'];				
 		//返回地址
-		$backUrl           = $this->OceanHtmlSpecialChars_decode(zen_href_link('checkout_oceanpayment_applepay', '', 'SSL'));  // $backUrl = zen_href_link(FILENAME_CHECKOUT_PROCESS, '', 'SSL');
+		$backUrl           = $this->OceanHtmlSpecialChars_decode(zen_href_link('checkout_oceanpayment_googlepay', '', 'SSL'));  // $backUrl = zen_href_link(FILENAME_CHECKOUT_PROCESS, '', 'SSL');
 		//服务器响应地址
-		$noticeUrl         = zen_href_link('checkout_oceanpayment_applepay', '', 'SSL');
+		$noticeUrl         = zen_href_link('checkout_oceanpayment_googlepay', '', 'SSL');
 		//支付方式
-		$methods           = 'applepay';
+		$methods           = 'googlepay';
 		//订单号
 		$order_number      = $order_id;
 		//账单人名
@@ -204,7 +204,7 @@ class oceanpayment_applepay extends base {
 		
 		
 		//支付页面类型
-		include_once(DIR_WS_MODULES . '/payment/oceanpayment_applepay/MobileDetect.php');
+		include_once(DIR_WS_MODULES . '/payment/oceanpayment_googlepay/MobileDetect.php');
 		$detect = new MobileDetect();
 		if($detect->isiOS()){
 			$pages 		   = 1;
@@ -330,11 +330,11 @@ class oceanpayment_applepay extends base {
 		$terminal         = $_REQUEST['terminal'];
 		
 		//匹配终端号   判断是否3D交易
-		if($terminal == MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TERMINAL){
-			$secureCode = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SCODE;
-		}elseif($terminal == MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SECURE_TERMINAL){
+		if($terminal == MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TERMINAL){
+			$secureCode = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_SCODE;
+		}elseif($terminal == MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_SECURE_TERMINAL){
 			//3D
-			$secureCode = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SECURE_SCODE;
+			$secureCode = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_SECURE_SCODE;
 		}else{
 			$secureCode = '';
 		}
@@ -385,7 +385,7 @@ class oceanpayment_applepay extends base {
 				//支付成功
 				$this->send_order_email($order_number, $_REQUEST['response_type']);
 
-				$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SUCCESS_STATUS_ID;
+				$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_SUCCESS_STATUS_ID;
 				$comments           = 'Success.';
 				$messageStack->add_session('checkout_success', $comments . $payment_details, 'success');
 				$customer_notified  = 1;			 
@@ -396,12 +396,12 @@ class oceanpayment_applepay extends base {
 				if($payment_authType == 1){
 					$this->send_order_email($order_number, $_REQUEST['response_type']);
 					
-					$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SUCCESS_STATUS_ID;
+					$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_SUCCESS_STATUS_ID;
 					$comments           = 'Success.';
 					$messageStack->add_session('checkout_success', $comments . $payment_details, 'success');
 					$customer_notified  = 1;
 				}else{
-					$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_WAITING_PROCESS_STATUS_ID;
+					$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_WAITING_PROCESS_STATUS_ID;
 					$comments           = 'Waiting for the bank processing.';
 					$messageStack->add_session('checkout_waiting', $comments . $payment_details, 'caution');
 					$customer_notified  = 0;
@@ -409,7 +409,7 @@ class oceanpayment_applepay extends base {
 				
 			}elseif($payment_status == 0){				 
 				//支付失败
-				$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_FAILURE_STATUS_ID;
+				$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_FAILURE_STATUS_ID;
 				$comments           = 'Failure.';
 				$messageStack->add_session('checkout_failure', $comments . $payment_details, 'error');
 				$customer_notified  = 0;				 
@@ -417,7 +417,7 @@ class oceanpayment_applepay extends base {
 			 
 		}else{			 
 			//支付失败
-			$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_FAILURE_STATUS_ID;
+			$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_FAILURE_STATUS_ID;
 			$comments           = 'Failure.';
 			$messageStack->add_session('checkout_failure', $comments . $payment_details, 'error');
 			$customer_notified  = 0;			 
@@ -454,7 +454,7 @@ class oceanpayment_applepay extends base {
 			
 		}
 
-        if(MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_LOGS == 'True'){
+        if(MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_LOGS == 'True'){
             $this->returnLog($logtype);
         }
 		
@@ -493,7 +493,7 @@ class oceanpayment_applepay extends base {
 		global $db;
 	
 		if (!isset($this->_check)) {	
-			$check_query = $db->Execute("select configuration_value from " . TABLE_CONFIGURATION . " where configuration_key = 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_STATUS'");	
+			$check_query = $db->Execute("select configuration_value from " . TABLE_CONFIGURATION . " where configuration_key = 'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_STATUS'");	
 			$this->_check = $check_query->RecordCount();	
 		}	
 		return $this->_check;	
@@ -503,32 +503,32 @@ class oceanpayment_applepay extends base {
 	function install() {	
 		global $db, $language, $module_type;
 	
-		if (!defined('MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_1_1')) include(DIR_FS_CATALOG_LANGUAGES . $_SESSION['language'] . '/modules/' . $module_type . '/' . $this->code . '.php');
+		if (!defined('MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_1_1')) include(DIR_FS_CATALOG_LANGUAGES . $_SESSION['language'] . '/modules/' . $module_type . '/' . $this->code . '.php');
 		
 		//在数据库中插入模块设置(是否启用插件)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_1_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_STATUS', 'True', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_1_2 . "', '6', '0', 'zen_cfg_select_option(array(\'True\', \'False\'), ', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_1_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_STATUS', 'True', '" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_1_2 . "', '6', '0', 'zen_cfg_select_option(array(\'True\', \'False\'), ', now())");
 		//在数据库中插入模块设置(填写账户)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_3_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_ACCOUNT', '', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_3_2 . "', '6', '4', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_3_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_ACCOUNT', '', '" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_3_2 . "', '6', '4', now())");
 		//在数据库中插入模块设置(填写终端号)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_4_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TERMINAL', '', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_4_2 . "', '6', '6', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_4_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TERMINAL', '', '" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_4_2 . "', '6', '6', now())");
 		//在数据库中插入模块设置(终端安全码)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_5_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SCODE', '', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_5_2 . "', '6', '8', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_5_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_SCODE', '', '" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_5_2 . "', '6', '8', now())");
 		//在数据库中插入模块设置(支付地区)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_6_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_ZONE', '0', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_6_2 . "', '6', '10', 'zen_get_zone_class_title', 'zen_cfg_pull_down_zone_classes(', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_6_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_ZONE', '0', '" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_6_2 . "', '6', '10', 'zen_get_zone_class_title', 'zen_cfg_pull_down_zone_classes(', now())");
 		//在数据库中插入模块设置(默认订单状态)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_7_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_PENDING_STATUS_ID', '1', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_7_2 . "', '6', '12', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_7_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_PENDING_STATUS_ID', '1', '" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_7_2 . "', '6', '12', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
 		//在数据库中插入模块设置(成功订单状态)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_8_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SUCCESS_STATUS_ID', '2', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_8_2 . "', '6', '14', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_8_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_SUCCESS_STATUS_ID', '2', '" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_8_2 . "', '6', '14', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
 		//在数据库中插入模块设置(失败订单状态)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_9_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_FAILURE_STATUS_ID', '1', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_9_2 . "', '6', '16', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_9_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_FAILURE_STATUS_ID', '1', '" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_9_2 . "', '6', '16', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
 		//在数据库中插入模块设置(待处理订单状态)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_10_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_WAITING_PROCESS_STATUS_ID', '1', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_10_2 . "', '6', '18', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_10_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_WAITING_PROCESS_STATUS_ID', '1', '" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_10_2 . "', '6', '18', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
 		//在数据库中插入模块设置(支付模块排序)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_11_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SORT_ORDER', '0', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_11_2 . "', '6', '20', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_11_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_SORT_ORDER', '0', '" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_11_2 . "', '6', '20', now())");
 		//在数据库中插入模块设置(支付提交地址)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_12_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_HANDLER', 'https://secure.oceanpayment.com/gateway/service/pay', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_12_2 . "', '6', '22', '', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_12_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_HANDLER', 'https://secure.oceanpayment.com/gateway/service/pay', '" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_12_2 . "', '6', '22', '', now())");
         //在数据库中插入模块设置（是否写日志）
-        $db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_19_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_LOGS', 'True', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_19_2 . "', '6', '2', 'zen_cfg_select_option(array(\'True\', \'False\'), ', now())");
+        $db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_19_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_LOGS', 'True', '" . MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TEXT_CONFIG_19_2 . "', '6', '2', 'zen_cfg_select_option(array(\'True\', \'False\'), ', now())");
 
 
 
@@ -537,24 +537,24 @@ class oceanpayment_applepay extends base {
 	
 	function remove() {	
 		global $db;	
-		$db->Execute("delete from " . TABLE_CONFIGURATION . " where configuration_key LIKE  'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY%'");	
+		$db->Execute("delete from " . TABLE_CONFIGURATION . " where configuration_key LIKE  'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY%'");	
 	}
 	
 	
 	function keys() {	
 		return array(	
-				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_STATUS',
-				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_ACCOUNT',
-				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TERMINAL',
-				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SCODE',
-				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_ZONE',
-				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_PENDING_STATUS_ID',
-				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SUCCESS_STATUS_ID',
-				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_FAILURE_STATUS_ID',
-				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_WAITING_PROCESS_STATUS_ID',
-				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SORT_ORDER',
-				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_HANDLER',
-                'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_LOGS',
+				'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_STATUS',
+				'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_ACCOUNT',
+				'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_TERMINAL',
+				'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_SCODE',
+				'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_ZONE',
+				'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_PENDING_STATUS_ID',
+				'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_SUCCESS_STATUS_ID',
+				'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_FAILURE_STATUS_ID',
+				'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_WAITING_PROCESS_STATUS_ID',
+				'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_SORT_ORDER',
+				'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_HANDLER',
+                'MODULE_PAYMENT_OCEANPAYMENT_GOOGLEPAY_LOGS',
 		);	
 	}
 	
