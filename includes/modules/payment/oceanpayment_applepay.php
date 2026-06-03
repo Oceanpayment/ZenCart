@@ -1,5 +1,5 @@
 <?php
-class oceanpayment_creditcard extends base {
+class oceanpayment_applepay extends base {
 	
 	const PUSH 			= "[PUSH]";
 	const BrowserReturn = "[Browser Return]";
@@ -22,32 +22,29 @@ class oceanpayment_creditcard extends base {
 	var $order_status = DEFAULT_ORDERS_STATUS_ID;
 	
 	
-	function oceanpayment_creditcard() {	
+	function oceanpayment_applepay() {	
 		global $order;
 		
-		$this->code = 'oceanpayment_creditcard';
+		$this->code = 'oceanpayment_applepay';
 		
 		if ($_GET['main_page'] != '') {		
-			$this->title = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CATALOG_TITLE; // Payment Module title in Catalog		
+			$this->title = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CATALOG_TITLE; // Payment Module title in Catalog		
 		} else {		
-			$this->title = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_ADMIN_TITLE; // Payment Module title in Admin		
+			$this->title = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_ADMIN_TITLE; // Payment Module title in Admin		
 		}
 		
-		$this->description = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_DESCRIPTION;		
-		$this->sort_order = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SORT_ORDER;		
-		$this->enabled = ((MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_STATUS == 'True') ? true : false);
+		$this->description = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_DESCRIPTION;		
+		$this->sort_order = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SORT_ORDER;		
+		$this->enabled = ((MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_STATUS == 'True') ? true : false);
 		
-		if ((int)MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_PENDING_STATUS_ID > 0) {		
-			$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_PENDING_STATUS_ID;		
+		if ((int)MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_PENDING_STATUS_ID > 0) {		
+			$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_PENDING_STATUS_ID;		
 		}		
 		
 		if (is_object($order)) $this->update_status();
 		
-		if(MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_EMBED == 'True'){			
-			$this->form_action_url = zen_href_link('checkout_oceanpayment_creditcard', '', 'SSL');		
-		}else{		
-			$this->form_action_url = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_HANDLER;		
-		}
+	
+		$this->form_action_url = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_HANDLER;		
 		
 	}
 	
@@ -56,9 +53,9 @@ class oceanpayment_creditcard extends base {
 	function update_status() {	
 		global $order, $db;
 	
-		if ( ($this->enabled == true) && ((int)MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_ZONE > 0) ) {
+		if ( ($this->enabled == true) && ((int)MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_ZONE > 0) ) {
 			$check_flag = false;	
-			$check_query = $db->Execute("select zone_id from " . TABLE_ZONES_TO_GEO_ZONES . " where geo_zone_id = '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_ZONE . "' and zone_country_id = '" . $order->billing['country']['id'] . "' order by zone_id");
+			$check_query = $db->Execute("select zone_id from " . TABLE_ZONES_TO_GEO_ZONES . " where geo_zone_id = '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_ZONE . "' and zone_country_id = '" . $order->billing['country']['id'] . "' order by zone_id");
 	
 			while (!$check_query->EOF) {	
 				if ($check_query->fields['zone_id'] < 1) {	
@@ -87,8 +84,8 @@ class oceanpayment_creditcard extends base {
 	
 	function selection() {	
 		return array('id' => $this->code,
-				'module' => MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CATALOG_LOGO,
-				'icon' => MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CATALOG_LOGO
+				'module' => MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CATALOG_LOGO,
+				'icon' => MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CATALOG_LOGO
 		);	
 	}	
 
@@ -97,7 +94,7 @@ class oceanpayment_creditcard extends base {
 	}	
 	
 	function confirmation() {	
-		return array('title' => MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_DESCRIPTION);	
+		return array('title' => MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_DESCRIPTION);	
 	}
 	
 	function process_button() {	
@@ -133,30 +130,24 @@ class oceanpayment_creditcard extends base {
 		//金额
 		$order_amount      = number_format(($order->info['total']) * $currencies->get_value($order_currency), 2, '.', '');
 		
-		//初始化是否3D交易
-		$_SESSION['is_3d'] = 0;
-		//判断是否启用3D功能
-		if(MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_MODE == 'True'){
-			//检验是否需要3D验证
-			$validate_arr = $this->validate3D($order_currency, $order_amount);
-		}else{
-			$validate_arr['terminal'] = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TERMINAL;
-			$validate_arr['securecode'] = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SCODE;
-		}
+
+		$validate_arr['terminal'] = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TERMINAL;
+		$validate_arr['securecode'] = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SCODE;
+
 
 		
 		//账户
-		$account           = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_ACCOUNT;				
+		$account           = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_ACCOUNT;				
 		//终端号
 		$terminal          = $validate_arr['terminal'];		
 		//securecode
 		$secureCode        = $validate_arr['securecode'];				
 		//返回地址
-		$backUrl           = $this->OceanHtmlSpecialChars_decode(zen_href_link('checkout_oceanpayment_creditcard', '', 'SSL'));  // $backUrl = zen_href_link(FILENAME_CHECKOUT_PROCESS, '', 'SSL');
+		$backUrl           = $this->OceanHtmlSpecialChars_decode(zen_href_link('checkout_oceanpayment_applepay', '', 'SSL'));  // $backUrl = zen_href_link(FILENAME_CHECKOUT_PROCESS, '', 'SSL');
 		//服务器响应地址
-		$noticeUrl         = zen_href_link('checkout_oceanpayment_creditcard', '', 'SSL');
+		$noticeUrl         = zen_href_link('checkout_oceanpayment_applepay', '', 'SSL');
 		//支付方式
-		$methods           = 'Credit Card';
+		$methods           = 'applepay';
 		//订单号
 		$order_number      = $order_id;
 		//账单人名
@@ -213,7 +204,7 @@ class oceanpayment_creditcard extends base {
 		
 		
 		//支付页面类型
-		include_once(DIR_WS_MODULES . '/payment/oceanpayment_creditcard/MobileDetect.php');
+		include_once(DIR_WS_MODULES . '/payment/oceanpayment_applepay/MobileDetect.php');
 		$detect = new MobileDetect();
 		if($detect->isiOS()){
 			$pages 		   = 1;
@@ -323,15 +314,6 @@ class oceanpayment_creditcard extends base {
 
 		 
 
-		if(MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_EMBED == 'True'){
-			$process_button_string = $process_button_string . zen_draw_hidden_field('action_url',MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_HANDLER);
-			
-			if($pages == 0){
-				$process_button_string = $process_button_string . zen_draw_hidden_field('height',MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_IFRAME_HEIGHT);
-			}elseif($pages == 1){
-				$process_button_string = $process_button_string . zen_draw_hidden_field('height',540);
-			}
-		}
 	
 		return $process_button_string;
 	
@@ -348,11 +330,11 @@ class oceanpayment_creditcard extends base {
 		$terminal         = $_REQUEST['terminal'];
 		
 		//匹配终端号   判断是否3D交易
-		if($terminal == MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TERMINAL){
-			$secureCode = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SCODE;
-		}elseif($terminal == MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_TERMINAL){
+		if($terminal == MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TERMINAL){
+			$secureCode = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SCODE;
+		}elseif($terminal == MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SECURE_TERMINAL){
 			//3D
-			$secureCode = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_SCODE;
+			$secureCode = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SECURE_SCODE;
 		}else{
 			$secureCode = '';
 		}
@@ -403,7 +385,7 @@ class oceanpayment_creditcard extends base {
 				//支付成功
 				$this->send_order_email($order_number, $_REQUEST['response_type']);
 
-				$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SUCCESS_STATUS_ID;
+				$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SUCCESS_STATUS_ID;
 				$comments           = 'Success.';
 				$messageStack->add_session('checkout_success', $comments . $payment_details, 'success');
 				$customer_notified  = 1;			 
@@ -414,12 +396,12 @@ class oceanpayment_creditcard extends base {
 				if($payment_authType == 1){
 					$this->send_order_email($order_number, $_REQUEST['response_type']);
 					
-					$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SUCCESS_STATUS_ID;
+					$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SUCCESS_STATUS_ID;
 					$comments           = 'Success.';
 					$messageStack->add_session('checkout_success', $comments . $payment_details, 'success');
 					$customer_notified  = 1;
 				}else{
-					$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_WAITING_PROCESS_STATUS_ID;
+					$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_WAITING_PROCESS_STATUS_ID;
 					$comments           = 'Waiting for the bank processing.';
 					$messageStack->add_session('checkout_waiting', $comments . $payment_details, 'caution');
 					$customer_notified  = 0;
@@ -427,7 +409,7 @@ class oceanpayment_creditcard extends base {
 				
 			}elseif($payment_status == 0){				 
 				//支付失败
-				$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_FAILURE_STATUS_ID;
+				$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_FAILURE_STATUS_ID;
 				$comments           = 'Failure.';
 				$messageStack->add_session('checkout_failure', $comments . $payment_details, 'error');
 				$customer_notified  = 0;				 
@@ -435,7 +417,7 @@ class oceanpayment_creditcard extends base {
 			 
 		}else{			 
 			//支付失败
-			$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_FAILURE_STATUS_ID;
+			$this->order_status = MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_FAILURE_STATUS_ID;
 			$comments           = 'Failure.';
 			$messageStack->add_session('checkout_failure', $comments . $payment_details, 'error');
 			$customer_notified  = 0;			 
@@ -472,7 +454,7 @@ class oceanpayment_creditcard extends base {
 			
 		}
 
-        if(MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_LOGS == 'True'){
+        if(MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_LOGS == 'True'){
             $this->returnLog($logtype);
         }
 		
@@ -511,7 +493,7 @@ class oceanpayment_creditcard extends base {
 		global $db;
 	
 		if (!isset($this->_check)) {	
-			$check_query = $db->Execute("select configuration_value from " . TABLE_CONFIGURATION . " where configuration_key = 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_STATUS'");	
+			$check_query = $db->Execute("select configuration_value from " . TABLE_CONFIGURATION . " where configuration_key = 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_STATUS'");	
 			$this->_check = $check_query->RecordCount();	
 		}	
 		return $this->_check;	
@@ -521,46 +503,32 @@ class oceanpayment_creditcard extends base {
 	function install() {	
 		global $db, $language, $module_type;
 	
-		if (!defined('MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_1_1')) include(DIR_FS_CATALOG_LANGUAGES . $_SESSION['language'] . '/modules/' . $module_type . '/' . $this->code . '.php');
+		if (!defined('MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_1_1')) include(DIR_FS_CATALOG_LANGUAGES . $_SESSION['language'] . '/modules/' . $module_type . '/' . $this->code . '.php');
 		
 		//在数据库中插入模块设置(是否启用插件)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_1_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_STATUS', 'True', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_1_2 . "', '6', '0', 'zen_cfg_select_option(array(\'True\', \'False\'), ', now())");
-		//在数据库中插入模块设置(是否开启内嵌功能)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_2_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_EMBED', 'false', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_2_2 . "', '6', '2', 'zen_cfg_select_option(array(\'True\', \'False\'), ', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_1_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_STATUS', 'True', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_1_2 . "', '6', '0', 'zen_cfg_select_option(array(\'True\', \'False\'), ', now())");
 		//在数据库中插入模块设置(填写账户)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_3_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_ACCOUNT', '', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_3_2 . "', '6', '4', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_3_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_ACCOUNT', '', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_3_2 . "', '6', '4', now())");
 		//在数据库中插入模块设置(填写终端号)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_4_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TERMINAL', '', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_4_2 . "', '6', '6', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_4_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TERMINAL', '', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_4_2 . "', '6', '6', now())");
 		//在数据库中插入模块设置(终端安全码)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_5_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SCODE', '', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_5_2 . "', '6', '8', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_5_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SCODE', '', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_5_2 . "', '6', '8', now())");
 		//在数据库中插入模块设置(支付地区)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_6_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_ZONE', '0', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_6_2 . "', '6', '10', 'zen_get_zone_class_title', 'zen_cfg_pull_down_zone_classes(', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_6_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_ZONE', '0', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_6_2 . "', '6', '10', 'zen_get_zone_class_title', 'zen_cfg_pull_down_zone_classes(', now())");
 		//在数据库中插入模块设置(默认订单状态)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_7_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_PENDING_STATUS_ID', '1', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_7_2 . "', '6', '12', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_7_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_PENDING_STATUS_ID', '1', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_7_2 . "', '6', '12', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
 		//在数据库中插入模块设置(成功订单状态)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_8_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SUCCESS_STATUS_ID', '2', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_8_2 . "', '6', '14', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_8_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SUCCESS_STATUS_ID', '2', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_8_2 . "', '6', '14', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
 		//在数据库中插入模块设置(失败订单状态)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_9_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_FAILURE_STATUS_ID', '1', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_9_2 . "', '6', '16', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_9_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_FAILURE_STATUS_ID', '1', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_9_2 . "', '6', '16', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
 		//在数据库中插入模块设置(待处理订单状态)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_10_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_WAITING_PROCESS_STATUS_ID', '1', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_10_2 . "', '6', '18', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, use_function, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_10_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_WAITING_PROCESS_STATUS_ID', '1', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_10_2 . "', '6', '18', 'zen_get_order_status_name', 'zen_cfg_pull_down_order_statuses(', now())");
 		//在数据库中插入模块设置(支付模块排序)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_11_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SORT_ORDER', '0', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_11_2 . "', '6', '20', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_11_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SORT_ORDER', '0', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_11_2 . "', '6', '20', now())");
 		//在数据库中插入模块设置(支付提交地址)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_12_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_HANDLER', 'https://secure.oceanpayment.com/gateway/service/test', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_12_2 . "', '6', '22', '', now())");
-		//在数据库中插入模块设置(iframe高度)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_13_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_IFRAME_HEIGHT', '350', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_13_2 . "', '6', '24', '', now())");
-		//在数据库中插入模块设置(是否开启3D功能)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_14_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_MODE', 'false', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_14_2 . "', '6', '26', 'zen_cfg_select_option(array(\'True\', \'False\'), ', now())");
-		//在数据库中插入模块设置(填写3D终端号)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_15_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_TERMINAL', '', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_15_2 . "', '6', '28', now())");
-		//在数据库中插入模块设置(填写安全码)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_16_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_SCODE', '', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_16_2 . "', '6', '30', now())");
-		//在数据库中插入模块设置(填写3D币种)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_17_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_CURRENCY', '', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_17_2 . "', '6', '32', now())");
-		//在数据库中插入模块设置(填写3D金额)
-		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_18_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_AMOUNT', '', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_18_2 . "', '6', '34', now())");
+		$db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_12_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_HANDLER', 'https://secure.oceanpayment.com/gateway/service/pay', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_12_2 . "', '6', '22', '', now())");
         //在数据库中插入模块设置（是否写日志）
-        $db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_19_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_LOGS', 'True', '" . MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TEXT_CONFIG_19_2 . "', '6', '2', 'zen_cfg_select_option(array(\'True\', \'False\'), ', now())");
+        $db->Execute("insert into " . TABLE_CONFIGURATION . " (configuration_title, configuration_key, configuration_value, configuration_description, configuration_group_id, sort_order, set_function, date_added) values ('" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_19_1 . "', 'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_LOGS', 'True', '" . MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TEXT_CONFIG_19_2 . "', '6', '2', 'zen_cfg_select_option(array(\'True\', \'False\'), ', now())");
 
 
 
@@ -569,31 +537,24 @@ class oceanpayment_creditcard extends base {
 	
 	function remove() {	
 		global $db;	
-		$db->Execute("delete from " . TABLE_CONFIGURATION . " where configuration_key LIKE  'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD%'");	
+		$db->Execute("delete from " . TABLE_CONFIGURATION . " where configuration_key LIKE  'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY%'");	
 	}
 	
 	
 	function keys() {	
 		return array(	
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_STATUS',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_EMBED',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_ACCOUNT',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TERMINAL',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SCODE',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_ZONE',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_PENDING_STATUS_ID',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SUCCESS_STATUS_ID',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_FAILURE_STATUS_ID',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_WAITING_PROCESS_STATUS_ID',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SORT_ORDER',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_HANDLER',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_IFRAME_HEIGHT',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_MODE',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_TERMINAL',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_SCODE',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_CURRENCY',
-				'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_AMOUNT',
-                'MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_LOGS',
+				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_STATUS',
+				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_ACCOUNT',
+				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_TERMINAL',
+				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SCODE',
+				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_ZONE',
+				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_PENDING_STATUS_ID',
+				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SUCCESS_STATUS_ID',
+				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_FAILURE_STATUS_ID',
+				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_WAITING_PROCESS_STATUS_ID',
+				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_SORT_ORDER',
+				'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_HANDLER',
+                'MODULE_PAYMENT_OCEANPAYMENT_APPLEPAY_LOGS',
 		);	
 	}
 	
@@ -712,53 +673,6 @@ class oceanpayment_creditcard extends base {
 		$productDetails['productNum'] = implode(';', $productNum);
 	
 		return $productDetails;
-	
-	}
-	
-	
-	/**
-	 * 检验是否需要3D验证
-	 */
-	public function validate3D($order_currency, $order_amount){
-	
-		//是否需要3D验证
-		$is_3d = 0;
-		 
-		//获取3D功能下各个的币种
-		$currencies_value_str = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_CURRENCY;
-		$currencies_value = explode(';', $currencies_value_str);
-		//获取3D功能下各个的金额
-		$amount_value_str = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_AMOUNT;
-		$amount_value = explode(';', $amount_value_str);
-		 
-		$amountValidate = array_combine($currencies_value, $amount_value);
-		 
-		if($amountValidate){
-			//判断金额是否为空
-			if(isset($amountValidate[$order_currency])){
-				//判断3D金额不为空
-				//判断订单金额是否大于3d设定值
-				if($order_amount >= $amountValidate[$order_currency]){
-					//需要3D
-					$is_3d = 1;
-				}
-			}
-		}
-	
-	
-	
-		if($is_3d ==  0){
-			$validate_arr['terminal'] = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_TERMINAL;
-			$validate_arr['securecode'] = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SCODE;
-		}elseif($is_3d == 1){
-			//3D
-			$validate_arr['terminal'] = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_TERMINAL;
-			$validate_arr['securecode'] = MODULE_PAYMENT_OCEANPAYMENT_CREDITCARD_SECURE_SCODE;
-			$_SESSION['is_3d'] = 1;
-		}
-	
-	
-		return $validate_arr;
 	
 	}
 	
